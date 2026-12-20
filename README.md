@@ -46,7 +46,7 @@ const neel = {
 - 🛸 Creative builder at the intersection of **engineering, product & design**
 - 🧩 I care about **accessibility, utility, and user-centric** software
 - ⚡ Hackathon builder — **V2V (Herizon)**: 5th place (Team GaLaXantic) at Vibe2Vision, IEEE SheAspire 3.0 · VSSUT Odisha (out of 864 participants)
-- 🤝 Open-source contributor — **[Yigder/Prism](https://github.com/Yigder/Prism)**: my [LRCLIB matcher fix](https://github.com/Yigder/Prism/pull/494) shipped in [v1.8.7](https://github.com/Yigder/Prism/releases/tag/v1.8.7) with credit in the changelog & release notes
+- 🤝 Open-source contributor — **[Yigder/Prism](https://github.com/Yigder/Prism)**
 
 ---
 
