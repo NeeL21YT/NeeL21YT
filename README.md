@@ -10,10 +10,10 @@
 
 <br/>
 
-[![Website](https://img.shields.io/badge/galaxanticstudios.com-DFFF72?style=for-the-badge&logo=googlechrome&logoColor=111800)](https://galaxanticstudios.com)
-[![X](https://img.shields.io/badge/@neel21yt-11142a?style=for-the-badge&logo=x&logoColor=white)](https://x.com/neel21yt)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-11142a?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iIzBBNjZDMiIgZD0iTTE5IDNhMiAyIDAgMCAxIDIgMnYxNGEyIDIgMCAwIDEtMiAySDVhMiAyIDAgMCAxLTItMlY1YTIgMiAwIDAgMSAyLTJoMTRtLS41IDE1LjV2LTUuM2EzLjI2IDMuMjYgMCAwIDAtMy4yNi0zLjI2Yy0uODUgMC0xLjg0LjUyLTIuMjggMS4zdi0xLjExaC0yLjc5djguMzdoMi43OXYtNC45M2MwLS43Ny42Mi0xLjQgMS4zOS0xLjRhMS40IDEuNCAwIDAgMSAxLjQgMS40djQuOTNoMi43NU02Ljg4IDguNTZhMS42OCAxLjY4IDAgMCAwIDEuNjgtMS42OGMwLS45My0uNzUtMS42OS0xLjY4LTEuNjlhMS42OSAxLjY5IDAgMCAwLTEuNjkgMS42OWMwIC45My43NiAxLjY4IDEuNjkgMS42OG0xLjM5IDkuOTR2LTguMzdINS41djguMzdoMi43N3oiLz48L3N2Zz4%3D)](https://www.linkedin.com/in/nilutpalpathak/)
-[![Instagram](https://img.shields.io/badge/@neel21yt-11142a?style=for-the-badge&logo=instagram&logoColor=E4405F)](https://www.instagram.com/neel21yt/)
+[![Website](./assets/badge-website.svg)](https://galaxanticstudios.com)
+[![X](./assets/badge-x.svg)](https://x.com/neel21yt)
+[![LinkedIn](./assets/badge-linkedin.svg)](https://www.linkedin.com/in/nilutpalpathak/)
+[![Instagram](./assets/badge-instagram.svg)](https://www.instagram.com/neel21yt/)
 
 <br/>
 
@@ -21,10 +21,10 @@
 
 <br/><br/>
 
-[![followers](https://img.shields.io/github/followers/NeeL21YT?style=flat-square&label=followers&color=3436bc&logo=github&logoColor=white)](https://github.com/NeeL21YT?tab=followers)
-[![Ledge stars](https://img.shields.io/github/stars/NeeL21YT/Ledge?style=flat-square&label=Ledge%20stars&color=DFFF72&logo=github&logoColor=111800)](https://github.com/NeeL21YT/Ledge)
-[![Ledge version](https://img.shields.io/github/v/release/NeeL21YT/Ledge?style=flat-square&label=Ledge%20version&color=9dc6ff)](https://github.com/NeeL21YT/Ledge/releases/latest)
-[![Ledge license](https://img.shields.io/github/license/NeeL21YT/Ledge?style=flat-square&label=Ledge%20license&color=11142a)](https://github.com/NeeL21YT/Ledge/blob/main/LICENSE)
+[![followers](./assets/badge-followers.svg)](https://github.com/NeeL21YT?tab=followers)
+[![Ledge stars](./assets/badge-ledge-stars.svg)](https://github.com/NeeL21YT/Ledge)
+[![Ledge version](./assets/badge-ledge-version.svg)](https://github.com/NeeL21YT/Ledge/releases/latest)
+[![Ledge license](./assets/badge-ledge-license.svg)](https://github.com/NeeL21YT/Ledge/blob/main/LICENSE)
 
 </div>
 
@@ -73,7 +73,7 @@ const neel = {
 ### 📊 Activity
 
 <div align="center">
-  <img height="170" src="https://streak-stats.demolab.com?user=NeeL21YT&hide_border=true&background=11142a&stroke=40486d&ring=dfff72&fire=dfff72&currStreakNum=f5f1df&sideNums=f5f1df&currStreakLabel=9dc6ff&sideLabels=9dc6ff&dates=b9bed1" alt="GitHub streak" />
+  <img height="170" src="./assets/streak.svg" alt="GitHub streak" />
 </div>
 
 <br/>
