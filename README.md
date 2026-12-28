@@ -1,91 +1,78 @@
 <div align="center">
 
-# Nilutpal Pathak a.k.a NeeL21YT
-
-**Building apps, products & modern web experiences**
-
-<a href="https://github.com/DenverCoder1/readme-typing-svg">
-  <img src="https://readme-typing-svg.demolab.com?font=Pixelify+Sans&weight=600&size=24&duration=2800&pause=900&color=DFFF72&center=true&vCenter=true&width=760&lines=Founder+of+GaLaXantic+Studios+%F0%9F%9B%B8;Android+%2B+Web+%2B+macOS+builder;Open-source+tinkerer+%26+product-minded+dev;Shipping+useful%2C+accessible%2C+thoughtful+things" alt="Typing SVG" />
-</a>
-
-<br/>
-
-[![Website](./assets/badge-website.svg)](https://galaxanticstudios.com)
-[![X](./assets/badge-x.svg)](https://x.com/neel21yt)
-[![LinkedIn](./assets/badge-linkedin.svg)](https://www.linkedin.com/in/nilutpalpathak/)
-[![Instagram](./assets/badge-instagram.svg)](https://www.instagram.com/neel21yt/)
-
-<br/>
-
-<img src="https://komarev.com/ghpvc/?username=NeeL21YT&style=for-the-badge&color=3436bc&label=PROFILE+VIEWS" alt="profile views" />
+<img src="./assets/hero.svg" width="100%" alt="Nilutpal Pathak, also known as NeeL21YT. Founder of GaLaXantic Studios, building Android, web and macOS apps." />
 
 <br/><br/>
 
-[![followers](./assets/badge-followers.svg)](https://github.com/NeeL21YT?tab=followers)
-[![Ledge stars](./assets/badge-ledge-stars.svg)](https://github.com/NeeL21YT/Ledge)
-[![Ledge version](./assets/badge-ledge-version.svg)](https://github.com/NeeL21YT/Ledge/releases/latest)
-[![Ledge license](./assets/badge-ledge-license.svg)](https://github.com/NeeL21YT/Ledge/blob/main/LICENSE)
+<a href="https://galaxanticstudios.com"><img src="./assets/btn-website.svg" height="30" alt="galaxanticstudios.com" /></a>
+<a href="https://x.com/neel21yt"><img src="./assets/btn-x.svg" height="30" alt="X / Twitter" /></a>
+<a href="https://www.linkedin.com/in/nilutpalpathak/"><img src="./assets/btn-linkedin.svg" height="30" alt="LinkedIn" /></a>
+<a href="https://www.instagram.com/neel21yt/"><img src="./assets/btn-instagram.svg" height="30" alt="Instagram" /></a>
 
-</div>
-
----
-
-### `> whoami`
-
-```js
-const neel = {
-  alias: "NeeL21YT",
-  location: "Earth",
-  role: "Founder @ GaLaXantic Studios",
-  focus: ["Android apps", "Web products", "macOS tools", "Open source"],
-  currently: "Building and shipping things that are useful, accessible, and a little bit fun.",
-  motto: "Where code meets growth."
-};
-```
-
-- 🛸 Creative builder at the intersection of **engineering, product & design**
-- 🧩 I care about **accessibility, utility, and user-centric** software
-- ⚡ Hackathon builder — **V2V (Herizon)**: 5th place (Team GaLaXantic) at Vibe2Vision, IEEE SheAspire 3.0 · VSSUT Odisha (out of 864 participants)
-- 🤝 Open-source contributor — **[Yigder/Prism](https://github.com/Yigder/Prism)**
-
----
-
-### 🚀 Featured projects
-
-- **[Ledge](https://github.com/NeeL21YT/Ledge)** — Free, open-source macOS menu-bar file shelf with drag-and-drop and a built-in image converter. `C` · ★5
-- **[Re-Decoder](https://github.com/NeeL21YT/re-decoder-legacy)** *(archived)* — Legacy multipurpose Discord bot with encoders, decoders, code blocks, fonts, and utility commands. `JavaScript`
-- **[AQUA MoD](https://github.com/NeeL21YT/Aqua-MoD)** *(archived)* — Multi-purpose Discord moderation bot (2020–2021). `JavaScript`
-- **[V2V / Herizon](https://github.com/NeeL21YT/galaxantic-v2v)** *(archived)* — AI-powered career platform helping women grow, restart & lead. `TypeScript`
-- **[Care Circle](https://github.com/NeeL21YT/care-circle)** *(archived)* — AI-assisted, accessibility-first care coordination for older adults & families — solo build, **39th/1,225 (Top 150)** at PromptWars × Catalyst. `Next.js` · `TypeScript`
-
----
-
-### 🛠️ Tech stack
-
-<div align="center">
-
-<img src="https://skillicons.dev/icons?i=kotlin,androidstudio,java,swift,c,ts,js,python,react,nextjs,nodejs,html,css,tailwind,firebase,git,github,vscode,figma,wordpress,linux&perline=11" alt="Tech stack" />
-
-</div>
-
----
-
-### 📊 Activity
-
-<div align="center">
-  <img height="170" src="./assets/streak.svg" alt="GitHub streak" />
 </div>
 
 <br/>
 
+<img src="./assets/head-about.svg" width="100%" alt="Who am I" />
+
+<img src="./assets/about.svg" width="100%" alt="const neel: NeeL21YT, based on Earth, Founder at GaLaXantic Studios. Focus: Android, web, macOS and open source. Motto: Where code meets growth." />
+
+- 🛸 Creative builder at the intersection of **engineering, product and design**
+- 🧩 I care about **accessible, useful, user-centric** software
+- 🤝 Open source contributor to **[Yigder/Prism](https://github.com/Yigder/Prism)**
+
+<br/>
+
+<img src="./assets/head-projects.svg" width="100%" alt="Featured projects" />
+
+<p align="center">
+<a href="https://github.com/NeeL21YT/Ledge"><img src="./assets/card-ledge.svg" width="49%" alt="Ledge: macOS menu-bar file shelf with image converter" /></a>
+<a href="https://github.com/NeeL21YT/nextrak"><img src="./assets/card-nextrak.svg" width="49%" alt="Nextrak: backup trains and road routes in India" /></a>
+<a href="https://github.com/NeeL21YT/daraza"><img src="./assets/card-daraza.svg" width="49%" alt="Daraza: offline-first lending manager for Android" /></a>
+<a href="https://github.com/NeeL21YT/Echo-GaLaXantic"><img src="./assets/card-echo-galaxantic.svg" width="49%" alt="Echo: echolocation trainer for blind people" /></a>
+<a href="https://github.com/NeeL21YT/Astra"><img src="./assets/card-astra.svg" width="49%" alt="ASTRA: explainable scam checker" /></a>
+<a href="https://github.com/NeeL21YT/ClinVault"><img src="./assets/card-clinvault.svg" width="49%" alt="ClinVault: privacy-first clinical data platform" /></a>
+</p>
+
+<details>
+<summary><b>🗄️ From the archive</b></summary>
+<br/>
+
+| Project | What it was | Built with |
+| --- | --- | --- |
+| [Care Circle](https://github.com/NeeL21YT/care-circle) | Accessibility-first care coordination for older adults and families | Next.js, TypeScript |
+| [V2V / Herizon](https://github.com/NeeL21YT/galaxantic-v2v) | AI-powered career platform helping women grow, restart and lead | TypeScript |
+| [Re-Decoder](https://github.com/NeeL21YT/re-decoder-legacy) | Multipurpose Discord bot with encoders, decoders and fonts | JavaScript |
+| [AQUA MoD](https://github.com/NeeL21YT/Aqua-MoD) | Discord moderation bot (2020 to 2021) | JavaScript |
+
+</details>
+
+<br/>
+
+<img src="./assets/head-missions.svg" width="100%" alt="Mission log" />
+
+<img src="./assets/missions.svg" width="100%" alt="Hackathons: 5th of 864 participants with V2V (Herizon) at Vibe2Vision, IEEE SheAspire 3.0, VSSUT Odisha. 39th of 1,225 with Care Circle at PromptWars x Catalyst." />
+
+<br/><br/>
+
+<img src="./assets/head-stack.svg" width="100%" alt="Tech stack" />
+
+<p align="center">
+<img src="https://skillicons.dev/icons?i=kotlin,androidstudio,java,swift,c,ts,js,python,react,nextjs,nodejs,html,css,tailwind,firebase,git,github,vscode,figma,wordpress,linux&perline=11" alt="Kotlin, Android Studio, Java, Swift, C, TypeScript, JavaScript, Python, React, Next.js, Node.js, HTML, CSS, Tailwind, Firebase, Git, GitHub, VS Code, Figma, WordPress, Linux" />
+</p>
+
+<br/>
+
+<img src="./assets/head-activity.svg" width="100%" alt="Telemetry" />
+
+<img src="./assets/telemetry.svg" width="100%" alt="GitHub contributions, streaks and weekly activity" />
+
+<br/>
+
 <div align="center">
-  <img width="95%" src="https://github-readme-activity-graph.vercel.app/graph?username=NeeL21YT&bg_color=11142a&color=9dc6ff&line=dfff72&point=f5f1df&area=true&area_color=3436bc&hide_border=true" alt="activity graph" />
-</div>
 
----
+<img src="https://komarev.com/ghpvc/?username=NeeL21YT&style=flat-square&color=3436bc&label=visitors" alt="profile views" />
 
-<div align="center">
-
-*Crafting at [GaLaXantic Studios](https://galaxanticstudios.com) — one useful idea at a time.*
+*Crafting at [GaLaXantic Studios](https://galaxanticstudios.com), one useful idea at a time.* 🛸
 
 </div>

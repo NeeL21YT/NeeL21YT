@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="54" viewBox="0 0 900 54" role="img" aria-label="WHOAMI">
+<title>WHOAMI</title>
+<style>.tw{animation:tw 4s ease-in-out infinite}@keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}.run{animation:run 1.2s linear infinite}@keyframes run{to{stroke-dashoffset:-20}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+<rect width="900" height="54" rx="12" fill="#11142a"/><rect x="14" y="13" width="44" height="28" rx="7" fill="#dfff72"/><text x="36" y="32" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="#0b0d1f" text-anchor="middle" >01</text><text x="74" y="34" font-family="'Segoe UI',Ubuntu,Helvetica,Arial,sans-serif" font-size="19" font-weight="700" fill="#f5f1df" text-anchor="start" letter-spacing="3">WHOAMI</text><line x1="600" y1="27" x2="870" y2="27" stroke="#2c3260" stroke-width="2" stroke-dasharray="2 8" class="run"/><circle cx="876" cy="27" r="5" fill="#dfff72" class="tw"/>
+</svg>

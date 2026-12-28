@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate self-hosted SVG badges and streak stats for the NeeL21YT profile README.
+"""Generate every SVG used by the NeeL21YT profile README.
 
-Uses only Python's standard library. Authenticates with GITHUB_TOKEN when set
-(GitHub Actions), or falls back to the local `gh` CLI.
+Standard library only. Uses GITHUB_TOKEN in GitHub Actions, or the local
+`gh` CLI otherwise. Edit PROJECTS below to change the project cards.
 """
 
 from __future__ import annotations
@@ -12,367 +12,349 @@ import html
 import json
 import os
 import pathlib
+import random
 import subprocess
-import sys
-import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
 OWNER = "NeeL21YT"
-FEATURED_REPO = "Ledge"
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-ASSETS_DIR = ROOT / "assets"
+ASSETS = pathlib.Path(__file__).resolve().parents[2] / "assets"
 
-ICON_PATHS = {
-    "googlechrome": "M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z",
-    "x": "M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z",
-    "linkedin": "M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z",
-    "instagram": "M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077",
-    "github": "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12",
+BG, PANEL, LINE = "#0b0d1f", "#11142a", "#2c3260"
+LIME, SKY, CREAM, MUTED, PINK = "#dfff72", "#9dc6ff", "#f5f1df", "#b9bed1", "#ff8fc7"
+SANS = "'Segoe UI',Ubuntu,Helvetica,Arial,sans-serif"
+MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+
+# repo, title, platform tag, accent, description (max 3 lines of ~46 characters)
+PROJECTS = [
+    ("Ledge", "Ledge", "macOS", LIME,
+     ["A menu-bar file shelf with drag and drop", "and a built-in image converter.", "Free and open source."]),
+    ("nextrak", "Nextrak", "WEB + AI", SKY,
+     ["Missed your train? Find backup trains and", "road routes in India, in 22 Indian", "languages."]),
+    ("daraza", "Daraza", "ANDROID", PINK,
+     ["An offline-first lending manager with an", "exact-paise interest engine for loans", "and repayments."]),
+    ("Echo-GaLaXantic", "Echo", "WEB + ANDROID", LIME,
+     ["A free echolocation trainer for blind", "people: click coaching, 3D echo levels", "and a real-room check."]),
+    ("Astra", "ASTRA", "SECURITY", SKY,
+     ["An explainable scam checker for messages,", "links, phone numbers and files."]),
+    ("ClinVault", "ClinVault", "DATA", PINK,
+     ["A privacy-first mini clinical data platform:", "a de-identified store that gives", "aggregate answers only."]),
+]
+
+# 5x7 pixel font, only the letters the hero needs
+GLYPHS = {
+    "N": "10001 11001 11001 10101 10011 10011 10001",
+    "E": "11111 10000 10000 11110 10000 10000 11111",
+    "L": "10000 10000 10000 10000 10000 10000 11111",
+    "2": "01110 10001 00001 00010 00100 01000 11111",
+    "1": "00100 01100 00100 00100 00100 00100 01110",
+    "Y": "10001 10001 01010 00100 00100 00100 00100",
+    "T": "11111 00100 00100 00100 00100 00100 00100",
 }
 
 
-def estimate_width(text: str, font_size: float, bold: bool = False, tracking: float = 0.0) -> float:
-    """Conservative width estimate for Verdana/DejaVu Sans."""
-    scale = font_size / 11.0
-    total = 0.0
-    for ch in text:
-        if ch in "ilIjt.,:;|!'":
-            w = 3.8
-        elif ch in "fr()[]-":
-            w = 4.6
-        elif ch in "mwMW@":
-            w = 9.8
-        elif ch.isupper():
-            w = 7.7
-        elif ch == " ":
-            w = 4.0
-        elif ch.isdigit():
-            w = 7.0
-        else:
-            w = 6.5
-        if bold:
-            w *= 1.07
-        total += w * scale + tracking
-    if text and tracking:
-        total -= tracking
-    return total
+def esc(text: str) -> str:
+    return html.escape(str(text))
 
 
-def write_svg(name: str, content: str) -> None:
-    ET.fromstring(content)
-    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    path = ASSETS_DIR / name
-    path.write_text(content.strip() + "\n", encoding="utf-8")
-    print(f"wrote {path.relative_to(ROOT)} ({len(content)} bytes)")
-
-
-def make_for_the_badge(label: str, bg: str, text_color: str, icon: str, icon_color: str) -> str:
-    upper = label.upper()
-    text_w = estimate_width(upper, font_size=10.0, bold=True, tracking=1.15)
-    icon_size = 14
-    pad_left = 10
-    icon_gap = 7
-    pad_right = 12
-    total_w = round(pad_left + icon_size + icon_gap + text_w + pad_right)
-    text_x = pad_left + icon_size + icon_gap + text_w / 2.0
-    scale = icon_size / 24.0
-    esc = html.escape(upper)
-    path_d = ICON_PATHS[icon]
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{total_w}" height="28" role="img" aria-label="{esc}">
-  <title>{esc}</title>
-  <rect width="{total_w}" height="28" fill="{bg}"/>
-  <g transform="translate({pad_left},7) scale({scale:.4f})">
-    <path fill="{icon_color}" d="{path_d}"/>
-  </g>
-  <text x="{text_x:.1f}" y="17.5" fill="{text_color}" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="10" font-weight="700" letter-spacing="1.15" text-anchor="middle" textLength="{text_w:.1f}" lengthAdjust="spacingAndGlyphs">{esc}</text>
-</svg>"""
-
-
-def make_flat_square(
-    label: str,
-    value: str,
-    value_bg: str,
-    value_fg: str = "#ffffff",
-    label_bg: str = "#555555",
-    label_fg: str = "#ffffff",
-    icon: str | None = None,
-    icon_color: str = "#ffffff",
-) -> str:
-    icon_slot = 18 if icon else 0
-    label_text_w = estimate_width(label, font_size=11.0, bold=False)
-    value_text_w = estimate_width(value, font_size=11.0, bold=True)
-    left_w = round(6 + icon_slot + label_text_w + 8)
-    right_w = round(8 + value_text_w + 8)
-    total_w = left_w + right_w
-    label_x = 6 + icon_slot + label_text_w / 2.0
-    value_x = left_w + right_w / 2.0
-    esc_label = html.escape(label)
-    esc_value = html.escape(value)
-    aria = html.escape(f"{label}: {value}")
-    icon_svg = ""
-    if icon:
-        scale = 14 / 24.0
-        icon_svg = (
-            f'  <g transform="translate(5,3) scale({scale:.4f})">\n'
-            f'    <path fill="{icon_color}" d="{ICON_PATHS[icon]}"/>\n'
-            f"  </g>\n"
-        )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{total_w}" height="20" role="img" aria-label="{aria}">
-  <title>{aria}</title>
-  <rect width="{left_w}" height="20" fill="{label_bg}"/>
-  <rect x="{left_w}" width="{right_w}" height="20" fill="{value_bg}"/>
-{icon_svg}  <text x="{label_x:.1f}" y="14" fill="{label_fg}" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle" textLength="{label_text_w:.1f}" lengthAdjust="spacingAndGlyphs">{esc_label}</text>
-  <text x="{value_x:.1f}" y="14" fill="{value_fg}" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" font-weight="700" text-anchor="middle" textLength="{value_text_w:.1f}" lengthAdjust="spacingAndGlyphs">{esc_value}</text>
-</svg>"""
-
-
-def format_short_date(iso_date: str, include_year: bool = False) -> str:
-    d = dt.date.fromisoformat(iso_date)
-    fmt = f"%b {d.day}, %Y" if include_year else f"%b {d.day}"
-    return d.strftime(fmt)
-
-
-def format_range(start: str | None, end: str | None, current_year: int) -> str:
-    if not start or not end:
-        return ""
-    sd = dt.date.fromisoformat(start)
-    ed = dt.date.fromisoformat(end)
-    include_year = sd.year != current_year or ed.year != current_year
-    if sd == ed:
-        return format_short_date(start, include_year)
-    return f"{format_short_date(start, include_year)} - {format_short_date(end, include_year)}"
-
-
-def make_streak_svg(
-    total: int,
-    first_date: str | None,
-    cur_streak: int,
-    cur_start: str | None,
-    cur_end: str | None,
-    longest: int,
-    long_start: str | None,
-    long_end: str | None,
-    current_year: int,
-) -> str:
-    bg = "#11142a"
-    stroke = "#40486d"
-    ring = "#dfff72"
-    fire = "#dfff72"
-    num_color = "#f5f1df"
-    label_color = "#9dc6ff"
-    date_color = "#b9bed1"
-
-    total_str = f"{total:,}"
-    total_range = f"{format_short_date(first_date, True)} - Present" if first_date else "Present"
-    cur_range = format_range(cur_start, cur_end, current_year)
-    long_range = format_range(long_start, long_end, current_year)
-    cur_str = f"{cur_streak:,}"
-    long_str = f"{longest:,}"
-
-    aria = html.escape(
-        f"GitHub streak stats: {total_str} total contributions, "
-        f"{cur_str} day current streak, {long_str} day longest streak"
+def svg(name: str, w: int, h: int, label: str, body: str, css: str = "") -> None:
+    motion = "@media (prefers-reduced-motion: reduce){*{animation:none!important}}"
+    content = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+        f'role="img" aria-label="{esc(label)}">\n<title>{esc(label)}</title>\n'
+        f"<style>{css}{motion}</style>\n{body}\n</svg>\n"
     )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="495" height="195" viewBox="0 0 495 195" role="img" aria-label="{aria}">
-  <title>{aria}</title>
-  <rect x="0" y="0" width="495" height="195" rx="4.5" fill="{bg}"/>
-
-  <line x1="165" y1="28" x2="165" y2="170" stroke="{stroke}" stroke-width="1"/>
-  <line x1="330" y1="28" x2="330" y2="170" stroke="{stroke}" stroke-width="1"/>
-
-  <g transform="translate(82.5,0)" text-anchor="middle" font-family="'Segoe UI',Ubuntu,Helvetica,Arial,sans-serif">
-    <text x="0" y="88" fill="{num_color}" font-size="28" font-weight="700">{html.escape(total_str)}</text>
-    <text x="0" y="120" fill="{label_color}" font-size="14" font-weight="400">Total Contributions</text>
-    <text x="0" y="148" fill="{date_color}" font-size="12" font-weight="400">{html.escape(total_range)}</text>
-  </g>
-
-  <g transform="translate(247.5,0)" text-anchor="middle" font-family="'Segoe UI',Ubuntu,Helvetica,Arial,sans-serif">
-    <circle cx="0" cy="71" r="40" fill="none" stroke="{ring}" stroke-width="5"/>
-    <ellipse cx="0" cy="31" rx="14" ry="15" fill="{bg}"/>
-    <g transform="translate(-12,18)">
-      <path d="M12 1.2c0 4.2-3.7 6.3-5.2 9.4-.4.9-.8 2-.8 3.2 0 3.7 2.8 6.7 6 6.7s6-3 6-6.7c0-2.6-1.2-5-3-6.6.1 1.5-.4 2.7-1.4 3.5.3-3.2-.6-6.9-1.6-9.5z" fill="{fire}"/>
-      <path d="M12 12.1c-1.5 1.7-2.2 3.1-2.2 4.5 0 1.5 1 2.7 2.2 2.7s2.2-1.2 2.2-2.7c0-1.4-.7-2.8-2.2-4.5z" fill="{bg}"/>
-    </g>
-    <text x="0" y="81" fill="{num_color}" font-size="28" font-weight="700">{html.escape(cur_str)}</text>
-    <text x="0" y="142" fill="{label_color}" font-size="14" font-weight="700">Current Streak</text>
-    <text x="0" y="166" fill="{date_color}" font-size="12" font-weight="400">{html.escape(cur_range)}</text>
-  </g>
-
-  <g transform="translate(412.5,0)" text-anchor="middle" font-family="'Segoe UI',Ubuntu,Helvetica,Arial,sans-serif">
-    <text x="0" y="88" fill="{num_color}" font-size="28" font-weight="700">{html.escape(long_str)}</text>
-    <text x="0" y="120" fill="{label_color}" font-size="14" font-weight="400">Longest Streak</text>
-    <text x="0" y="148" fill="{date_color}" font-size="12" font-weight="400">{html.escape(long_range)}</text>
-  </g>
-</svg>"""
+    ET.fromstring(content)
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    (ASSETS / name).write_text(content, encoding="utf-8")
+    print(f"wrote assets/{name}")
 
 
-def gh_rest(path: str, token: str | None) -> dict:
+def text(x, y, value, size=14, fill=CREAM, weight=400, family=SANS, anchor="start", extra=""):
+    return (
+        f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" font-weight="{weight}" '
+        f'fill="{fill}" text-anchor="{anchor}" {extra}>{esc(value)}</text>'
+    )
+
+
+def stars(w: int, h: int, count: int, seed: int) -> str:
+    rng = random.Random(seed)  # fixed seed so daily runs do not churn the files
+    out = []
+    for _ in range(count):
+        x, y = rng.randint(8, w - 8), rng.randint(8, h - 8)
+        r = rng.choice([0.7, 0.9, 1.2, 1.6])
+        fill = rng.choice([CREAM, CREAM, SKY, LIME])
+        out.append(
+            f'<circle class="tw" cx="{x}" cy="{y}" r="{r}" fill="{fill}" '
+            f'style="animation-delay:-{rng.uniform(0, 4):.2f}s"/>'
+        )
+    return "".join(out)
+
+
+TWINKLE = ".tw{animation:tw 4s ease-in-out infinite}@keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}"
+
+
+def make_hero() -> None:
+    px, x, y = 9, 48, 84
+    letters = []
+    for i, ch in enumerate("NEEL21YT"):
+        color = LIME if i >= 4 else CREAM
+        cells = "".join(
+            f'<rect x="{x + c * px}" y="{y + r * px}" width="{px - 1}" height="{px - 1}" rx="1.5" fill="{color}"/>'
+            for r, row in enumerate(GLYPHS[ch].split())
+            for c, bit in enumerate(row)
+            if bit == "1"
+        )
+        letters.append(f'<g class="drop" style="animation-delay:{i * 0.09:.2f}s">{cells}</g>')
+        x += 6 * px
+
+    roles = ["Founder of GaLaXantic Studios", "Android, web and macOS builder",
+             "Open source tinkerer", "Shipping useful, accessible things"]
+    typed = "".join(
+        f'<g class="role" style="animation-delay:{i * 3.5}s">'
+        + text(70, 205, role, 21, SKY, 600, MONO)
+        + "</g>"
+        for i, role in enumerate(roles)
+    )
+
+    css = TWINKLE + (
+        ".drop{animation:drop .7s cubic-bezier(.2,1.4,.4,1) backwards}"
+        "@keyframes drop{from{transform:translateY(-30px);opacity:0}}"
+        ".role{opacity:0;animation:role 14s linear infinite}"
+        "@keyframes role{0%{opacity:0;transform:translateY(8px)}3%,22%{opacity:1;transform:none}"
+        "25%,100%{opacity:0;transform:translateY(-8px)}}"
+        ".ufo{animation:float 5s ease-in-out infinite}@keyframes float{50%{transform:translateY(-14px)}}"
+        ".beam{animation:beam 2.5s ease-in-out infinite}@keyframes beam{0%,100%{opacity:.1}50%{opacity:.35}}"
+        ".shoot{animation:shoot 7s ease-in infinite;opacity:0}"
+        "@keyframes shoot{0%{opacity:0;transform:translate(0,0)}3%{opacity:1}12%,100%{opacity:0;transform:translate(-260px,110px)}}"
+        "@media (prefers-reduced-motion: reduce){.role:first-of-type{opacity:1}}"
+    )
+    body = f"""<defs>
+  <radialGradient id="neb" cx="78%" cy="40%" r="65%"><stop offset="0" stop-color="#3436bc" stop-opacity=".75"/><stop offset="1" stop-color="#3436bc" stop-opacity="0"/></radialGradient>
+  <linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{LIME}"/><stop offset="1" stop-color="{LIME}" stop-opacity="0"/></linearGradient>
+  <clipPath id="clip"><rect width="900" height="300" rx="18"/></clipPath>
+</defs>
+<g clip-path="url(#clip)">
+<rect width="900" height="300" fill="{BG}"/>
+<rect width="900" height="300" fill="url(#neb)"/>
+{stars(900, 300, 90, 21)}
+<line class="shoot" x1="640" y1="24" x2="690" y2="3" stroke="{CREAM}" stroke-width="2" stroke-linecap="round"/>
+<g fill="none" stroke="{SKY}" stroke-opacity=".22">
+  <ellipse cx="710" cy="150" rx="150" ry="52" transform="rotate(-16 710 150)"/>
+  <ellipse cx="710" cy="150" rx="118" ry="86" transform="rotate(24 710 150)" stroke-dasharray="3 7"/>
+</g>
+<circle r="6" fill="{PINK}"><animateMotion dur="11s" repeatCount="indefinite" rotate="auto" path="M566 191 C540 100 700 40 800 74 C900 110 850 200 748 236 C650 270 580 246 566 191Z"/></circle>
+<g class="ufo">
+  <path class="beam" d="M682 166 L738 166 L790 292 L630 292 Z" fill="url(#bm)"/>
+  <path d="M674 138 C674 90 746 90 746 138 Z" fill="{SKY}" opacity=".9"/>
+  <path d="M690 130 C690 110 702 104 712 103" fill="none" stroke="{CREAM}" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="710" cy="148" rx="78" ry="24" fill="#3436bc"/>
+  <ellipse cx="710" cy="141" rx="78" ry="20" fill="#6668e8"/>
+  <g fill="{LIME}"><circle class="tw" cx="656" cy="151" r="5"/><circle class="tw" cx="692" cy="160" r="5" style="animation-delay:-1s"/><circle class="tw" cx="730" cy="160" r="5" style="animation-delay:-2s"/><circle class="tw" cx="766" cy="151" r="5" style="animation-delay:-3s"/></g>
+</g>
+{text(50, 60, "> hello, universe. I am Nilutpal Pathak", 16, MUTED, 400, MONO)}
+{"".join(letters)}
+{text(48, 205, ">", 21, LIME, 700, MONO)}
+{typed}
+{text(50, 260, "WHERE CODE MEETS GROWTH", 12, MUTED, 700, extra='letter-spacing="4"')}
+</g>
+<rect x=".5" y=".5" width="899" height="299" rx="18" fill="none" stroke="{LINE}"/>"""
+    svg("hero.svg", 900, 300, "Nilutpal Pathak, also known as NeeL21YT. Founder of GaLaXantic Studios.", body, css)
+
+
+def make_heading(name: str, number: str, title: str) -> None:
+    body = (
+        f'<rect width="900" height="54" rx="12" fill="{PANEL}"/>'
+        f'<rect x="14" y="13" width="44" height="28" rx="7" fill="{LIME}"/>'
+        + text(36, 32, number, 14, BG, 700, MONO, "middle")
+        + text(74, 34, title, 19, CREAM, 700, extra='letter-spacing="3"')
+        + f'<line x1="600" y1="27" x2="870" y2="27" stroke="{LINE}" stroke-width="2" stroke-dasharray="2 8" class="run"/>'
+        + f'<circle cx="876" cy="27" r="5" fill="{LIME}" class="tw"/>'
+    )
+    css = TWINKLE + ".run{animation:run 1.2s linear infinite}@keyframes run{to{stroke-dashoffset:-20}}"
+    svg(f"head-{name}.svg", 900, 54, title, body, css)
+
+
+def make_about() -> None:
+    rows = [
+        ("alias", '"NeeL21YT"'),
+        ("location", '"Earth"'),
+        ("role", '"Founder @ GaLaXantic Studios"'),
+        ("focus", '["Android", "Web", "macOS", "Open source"]'),
+        ("currently", '"Shipping useful, accessible, fun things"'),
+        ("motto", '"Where code meets growth."'),
+    ]
+    lines = [text(32, 76, "const neel = {", 16, SKY, 400, MONO)]
+    for i, (key, value) in enumerate(rows):
+        y = 104 + i * 27
+        lines.append(
+            f'<text x="56" y="{y}" font-family="{MONO}" font-size="16" fill="{CREAM}">{key}: '
+            f'<tspan fill="{LIME}">{esc(value)}</tspan>,</text>'
+        )
+    lines.append(text(32, 266, "};", 16, SKY, 400, MONO))
+    lines.append(f'<rect class="cur" x="60" y="252" width="9" height="17" fill="{LIME}"/>')
+    body = (
+        f'<rect x=".5" y=".5" width="899" height="289" rx="14" fill="{BG}" stroke="{LINE}"/>'
+        f'<circle cx="28" cy="26" r="6" fill="{PINK}"/><circle cx="48" cy="26" r="6" fill="{LIME}"/><circle cx="68" cy="26" r="6" fill="{SKY}"/>'
+        + text(450, 31, "whoami.js", 13, MUTED, 400, MONO, "middle")
+        + f'<line x1="0" y1="46" x2="900" y2="46" stroke="{LINE}"/>'
+        + "".join(lines)
+    )
+    css = ".cur{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}"
+    label = "About: " + "; ".join(f"{k}: {v}" for k, v in rows)
+    svg("about.svg", 900, 290, label, body, css)
+
+
+def make_card(repo, title, tag, accent, lines, info) -> None:
+    tag_w = len(tag) * 7.6 + 20
+    meta = [info.get("language") or "Code"]
+    if info.get("stargazers_count"):
+        meta.append(f'★ {info["stargazers_count"]}')
+    body = (
+        f'<rect x=".5" y=".5" width="439" height="189" rx="14" fill="{PANEL}" stroke="{LINE}"/>'
+        f'<rect x="22" y="0" width="70" height="4" rx="2" fill="{accent}"/>'
+        + text(22, 46, title, 24, CREAM, 700)
+        + f'<rect x="{418 - tag_w:.0f}" y="26" width="{tag_w:.0f}" height="24" rx="12" fill="none" stroke="{accent}"/>'
+        + text(f"{418 - tag_w / 2:.0f}", 42, tag, 11, accent, 700, MONO, "middle")
+        + "".join(text(22, 80 + i * 22, line, 15, MUTED) for i, line in enumerate(lines))
+        + f'<circle cx="28" cy="162" r="6" fill="{accent}"/>'
+        + text(42, 167, "  ·  ".join(meta), 13, CREAM, 400, MONO)
+        + text(418, 167, "open →", 13, accent, 700, MONO, "end")
+    )
+    svg(f"card-{repo.lower()}.svg", 440, 190, f"{title}: {' '.join(lines)}", body)
+
+
+def make_missions() -> None:
+    items = [
+        (LIME, "5TH", "of 864 participants", "V2V (Herizon), Team GaLaXantic",
+         "Vibe2Vision, IEEE SheAspire 3.0, VSSUT Odisha"),
+        (SKY, "39TH", "of 1,225 participants", "Care Circle, solo build", "PromptWars × Catalyst"),
+    ]
+    body = ""
+    for i, (accent, rank, total, name, event) in enumerate(items):
+        x = i * 455
+        body += (
+            f'<rect x="{x + .5}" y=".5" width="444" height="149" rx="14" fill="{PANEL}" stroke="{LINE}"/>'
+            + text(x + 24, 64, rank, 46, accent, 800, MONO)
+            + text(x + 24 + len(rank) * 28 + 14, 62, total, 14, MUTED)
+            + text(x + 24, 104, name, 17, CREAM, 700)
+            + text(x + 24, 128, event, 13, MUTED)
+        )
+    svg("missions.svg", 900, 150,
+        "Hackathons: 5th of 864 with V2V (Herizon); 39th of 1,225 with Care Circle.", body)
+
+
+def make_button(name: str, label: str, accent: str, filled: bool = False) -> None:
+    w = int(len(label) * 8.6 + 52)
+    fill, color = (accent, BG) if filled else (PANEL, CREAM)
+    body = (
+        f'<rect x="1" y="1" width="{w - 2}" height="34" rx="17" fill="{fill}" stroke="{accent}" stroke-width="1.5"/>'
+        f'<circle cx="20" cy="18" r="4" fill="{BG if filled else accent}"/>'
+        + text(34, 23, label, 14, color, 700, MONO)
+    )
+    svg(f"btn-{name}.svg", w, 36, label, body)
+
+
+def make_telemetry(days: dict[str, int], user: dict, today: dt.date) -> None:
+    dates = sorted(d for d in days if d <= today.isoformat())
+    total = sum(days[d] for d in dates)
+
+    longest = run = 0
+    for d in dates:
+        run = run + 1 if days[d] else 0
+        longest = max(longest, run)
+    current = 0
+    tail = dates[:-1] if dates and not days[dates[-1]] else dates  # today may still be empty
+    for d in reversed(tail):
+        if not days[d]:
+            break
+        current += 1
+
+    # last 53 weeks, one bar per week
+    start = today - dt.timedelta(days=today.weekday() + 52 * 7)
+    weeks = [
+        sum(days.get((start + dt.timedelta(days=w * 7 + i)).isoformat(), 0) for i in range(7))
+        for w in range(53)
+    ]
+    peak = max(weeks) or 1
+
+    stats = [(f"{total:,}", "contributions", LIME), (f"{current:,}", "day streak", SKY),
+             (f"{longest:,}", "longest streak", PINK), (f'{user["public_repos"]}', "public repos", CREAM)]
+    body = f'<rect x=".5" y=".5" width="899" height="309" rx="14" fill="{BG}" stroke="{LINE}"/>' + stars(900, 130, 30, 7)
+    for i, (value, label, color) in enumerate(stats):
+        x = 112 + i * 225
+        body += text(x, 58, value, 34, color, 800, MONO, "middle") + text(x, 82, label, 13, MUTED, anchor="middle")
+    body += f'<line x1="30" y1="106" x2="870" y2="106" stroke="{LINE}"/>'
+    body += text(30, 134, "WEEKLY ACTIVITY, LAST 12 MONTHS", 12, MUTED, 700, extra='letter-spacing="2"')
+    for i, count in enumerate(weeks):
+        h = max(3, round(count / peak * 130))
+        color = LIME if count == peak else ("#6668e8" if count else LINE)
+        body += (
+            f'<rect class="bar" x="{32 + i * 15.8:.1f}" y="{284 - h}" width="11" height="{h}" rx="3" '
+            f'fill="{color}" style="animation-delay:{i * 0.02:.2f}s"/>'
+        )
+    body += text(30, 300, start.strftime("%b %Y"), 11, MUTED, family=MONO)
+    body += text(870, 300, "now", 11, MUTED, family=MONO, anchor="end")
+    css = TWINKLE + (
+        ".bar{transform-box:fill-box;transform-origin:bottom;animation:grow .8s ease-out backwards}"
+        "@keyframes grow{from{transform:scaleY(0)}}"
+    )
+    svg("telemetry.svg", 900, 310,
+        f"{total:,} contributions, {current} day current streak, {longest} day longest streak", body, css)
+
+
+def api(path: str, query: str | None = None):
+    token = os.environ.get("GITHUB_TOKEN")
     if token:
         req = urllib.request.Request(
             f"https://api.github.com/{path}",
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Accept": "application/vnd.github+json",
-                "User-Agent": f"{OWNER}-profile-assets",
-            },
+            data=json.dumps({"query": query}).encode() if query else None,
+            headers={"Authorization": f"Bearer {token}", "User-Agent": "profile-assets"},
         )
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    out = subprocess.check_output(["gh", "api", path], text=True)
-    return json.loads(out)
-
-
-def gh_graphql(query: str, token: str | None) -> dict:
-    if token:
-        body = json.dumps({"query": query}).encode("utf-8")
-        req = urllib.request.Request(
-            "https://api.github.com/graphql",
-            data=body,
-            method="POST",
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json",
-                "User-Agent": f"{OWNER}-profile-assets",
-            },
-        )
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.load(resp)
     else:
-        out = subprocess.check_output(["gh", "api", "graphql", "-f", f"query={query}"], text=True)
-        data = json.loads(out)
+        extra = ["-f", f"query={query}"] if query else []
+        data = json.loads(subprocess.check_output(["gh", "api", path, *extra], text=True))
     if "errors" in data:
-        raise RuntimeError(f"GraphQL error: {data['errors']}")
-    return data["data"]
+        raise RuntimeError(data["errors"])
+    return data
 
 
-def compute_streak(login: str, created_year: int, token: str | None) -> dict:
-    now = dt.datetime.now(dt.timezone.utc)
-    all_days: dict[str, int] = {}
-    for year in range(created_year, now.year + 1):
-        start = f"{year}-01-01T00:00:00Z"
-        end = now.strftime("%Y-%m-%dT23:59:59Z") if year == now.year else f"{year}-12-31T23:59:59Z"
+def contribution_days(created_year: int, today: dt.date) -> dict[str, int]:
+    days: dict[str, int] = {}
+    for year in range(created_year, today.year + 1):
+        end = today.isoformat() if year == today.year else f"{year}-12-31"
         query = (
-            f'query {{ user(login: "{login}") {{ '
-            f'contributionsCollection(from: "{start}", to: "{end}") {{ '
-            "contributionCalendar { weeks { contributionDays { date contributionCount } } } "
-            "} } }"
+            f'query {{ user(login: "{OWNER}") {{ contributionsCollection('
+            f'from: "{year}-01-01T00:00:00Z", to: "{end}T23:59:59Z") {{ '
+            "contributionCalendar { weeks { contributionDays { date contributionCount } } } } } }"
         )
-        cal = gh_graphql(query, token)["user"]["contributionsCollection"]["contributionCalendar"]
+        cal = api("graphql", query)["data"]["user"]["contributionsCollection"]["contributionCalendar"]
         for week in cal["weeks"]:
             for day in week["contributionDays"]:
-                all_days[day["date"]] = day["contributionCount"]
-
-    today = now.strftime("%Y-%m-%d")
-    dates = [d for d in sorted(all_days.keys()) if d <= today]
-    total = sum(all_days[d] for d in dates)
-    first_date = next((d for d in dates if all_days[d] > 0), None)
-
-    longest, long_start, long_end = 0, None, None
-    run, run_start = 0, None
-    for d in dates:
-        if all_days[d] > 0:
-            if run == 0:
-                run_start = d
-            run += 1
-            if run > longest:
-                longest, long_start, long_end = run, run_start, d
-        else:
-            run = 0
-
-    cur_streak, cur_start, cur_end = 0, None, None
-    if dates:
-        idx = len(dates) - 1
-        if all_days[dates[idx]] == 0 and idx > 0 and all_days[dates[idx - 1]] > 0:
-            idx -= 1
-        j = idx
-        while j >= 0 and all_days[dates[j]] > 0:
-            cur_streak += 1
-            cur_start = dates[j]
-            j -= 1
-        if cur_streak > 0:
-            cur_end = dates[idx]
-
-    return {
-        "total": total,
-        "first_date": first_date,
-        "cur_streak": cur_streak,
-        "cur_start": cur_start,
-        "cur_end": cur_end,
-        "longest": longest,
-        "long_start": long_start,
-        "long_end": long_end,
-        "current_year": now.year,
-    }
-
-
-def generate_static_badges() -> None:
-    write_svg(
-        "badge-website.svg",
-        make_for_the_badge("galaxanticstudios.com", "#DFFF72", "#111800", "googlechrome", "#111800"),
-    )
-    write_svg(
-        "badge-x.svg",
-        make_for_the_badge("@neel21yt", "#11142a", "#ffffff", "x", "#ffffff"),
-    )
-    write_svg(
-        "badge-linkedin.svg",
-        make_for_the_badge("LinkedIn", "#11142a", "#ffffff", "linkedin", "#0A66C2"),
-    )
-    write_svg(
-        "badge-instagram.svg",
-        make_for_the_badge("@neel21yt", "#11142a", "#ffffff", "instagram", "#E4405F"),
-    )
-
-
-def generate_dynamic_assets() -> None:
-    token = os.environ.get("GITHUB_TOKEN") or None
-    user = gh_rest(f"users/{OWNER}", token)
-    repo = gh_rest(f"repos/{OWNER}/{FEATURED_REPO}", token)
-    try:
-        release = gh_rest(f"repos/{OWNER}/{FEATURED_REPO}/releases/latest", token)
-        version = release.get("tag_name") or "unreleased"
-    except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            version = "unreleased"
-        else:
-            raise
-
-    followers = str(user.get("followers", 0))
-    stars = str(repo.get("stargazers_count", 0))
-    license_id = (repo.get("license") or {}).get("spdx_id") or "None"
-    created_year = int(user["created_at"][:4])
-
-    write_svg(
-        "badge-followers.svg",
-        make_flat_square("followers", followers, value_bg="#3436bc", value_fg="#ffffff", icon="github"),
-    )
-    write_svg(
-        "badge-ledge-stars.svg",
-        make_flat_square("Ledge stars", stars, value_bg="#DFFF72", value_fg="#111800", icon="github"),
-    )
-    write_svg(
-        "badge-ledge-version.svg",
-        make_flat_square("Ledge version", version, value_bg="#9dc6ff", value_fg="#111800"),
-    )
-    write_svg(
-        "badge-ledge-license.svg",
-        make_flat_square("Ledge license", license_id, value_bg="#11142a", value_fg="#ffffff"),
-    )
-
-    stats = compute_streak(OWNER, created_year, token)
-    write_svg("streak.svg", make_streak_svg(**stats))
-    print(
-        f"stats: total={stats['total']} current={stats['cur_streak']} "
-        f"longest={stats['longest']} followers={followers} stars={stars} "
-        f"version={version} license={license_id}"
-    )
+                days[day["date"]] = day["contributionCount"]
+    return days
 
 
 def main() -> None:
-    if "--all" in sys.argv:
-        generate_static_badges()
-    generate_dynamic_assets()
+    make_hero()
+    make_about()
+    make_missions()
+    for name, number, title in [("about", "01", "WHOAMI"), ("projects", "02", "FEATURED PROJECTS"),
+                                ("missions", "03", "MISSION LOG"), ("stack", "04", "TECH STACK"),
+                                ("activity", "05", "TELEMETRY")]:
+        make_heading(name, number, title)
+    make_button("website", "galaxanticstudios.com", LIME, filled=True)
+    make_button("x", "X / Twitter", SKY)
+    make_button("linkedin", "LinkedIn", SKY)
+    make_button("instagram", "Instagram", PINK)
+
+    for repo, *rest in PROJECTS:
+        make_card(repo, *rest, api(f"repos/{OWNER}/{repo}"))
+    user = api(f"users/{OWNER}")
+    today = dt.datetime.now(dt.timezone.utc).date()
+    make_telemetry(contribution_days(int(user["created_at"][:4]), today), user, today)
 
 
 if __name__ == "__main__":
